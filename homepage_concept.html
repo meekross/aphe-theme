@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APHÈ | The Art of Touch</title>
+
+    <!-- Fonts: Cormorant (Goddess), Space Mono (Machine), Pinyon (Signature) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400&family=Pinyon+Script&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            /* PALETTE */
+            --bg: #050505;
+            --panel: #0a0a0a;
+            --text: #e6e6e6;
+            --dim: #666;
+
+            --gold: #D4AF37;
+            --burgundy: #660000;
+
+            --line: 1px solid #1f1f1f;
+
+            /* FONTS */
+            --serif: 'Cormorant Garamond', serif;
+            --mono: 'Space Mono', monospace;
+            --script: 'Pinyon Script', cursive;
+
+            /* ANIMATION */
+            --ease: cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: var(--serif);
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        img {
+            width: 100%;
+            display: block;
+        }
+
+        /* --- 1. ATMOSPHERE (Grain & Cursor) --- */
+        .grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.04;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .cursor-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--gold);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: exclusion;
+            transition: transform 0.1s;
+        }
+
+        .cursor-dot.active {
+            transform: translate(-50%, -50%) scale(5);
+            background: transparent;
+            border: 1px solid var(--gold);
+        }
+
+        /* --- 2. NAVIGATION (Functional & Fixed) --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 0 3rem;
+            height: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(5, 5, 5, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: var(--line);
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 2.2rem;
+            letter-spacing: -0.03em;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-link {
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: #999;
+            position: relative;
+            padding-bottom: 4px;
+        }
+
+        .nav-link:hover {
+            color: var(--gold);
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: width 0.3s var(--ease);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* --- 3. HERO (The Spotlight Interaction) --- */
+        .hero {
+            height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #000;
+            border-bottom: var(--line);
+        }
+
+        /* The Video is dark by default */
+        .hero-video {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.3;
+            filter: grayscale(80%) contrast(1.2);
+        }
+
+        /* The Spotlight Layer (Reveals the video) */
+        .spotlight-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+            background: radial-gradient(circle 300px at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, 0.15), transparent 100%);
+            mix-blend-mode: overlay;
+        }
+
+        .hero-content {
+            z-index: 10;
+            text-align: center;
+            mix-blend-mode: difference;
+        }
+
+        .hero-pre {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 4px;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            display: block;
+        }
+
+        .hero-title {
+            font-size: 7vw;
+            line-height: 0.9;
+            color: #fff;
+            font-weight: 300;
+            font-style: italic;
+            animation: breathe 6s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                opacity: 0.9;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 1;
+                transform: scale(1.02);
+            }
+        }
+
+        /* --- 4. BRAND STORY (Atmospheric Text) --- */
+        .story {
+            padding: 8rem 15%;
+            text-align: center;
+            border-bottom: var(--line);
+            background: var(--bg);
+            position: relative;
+            z-index: 10;
+        }
+
+        .story-sig {
+            font-family: var(--script);
+            font-size: 4rem;
+            color: var(--gold);
+            opacity: 0.8;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .story-text {
+            font-size: 1.8rem;
+            line-height: 1.4;
+            color: #ccc;
+            font-weight: 300;
+        }
+
+        .story-text span {
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        /* --- 5. STICKY CATEGORIES (The "Editorial" Look) --- */
+        .editorial-layout {
+            display: flex;
+            border-bottom: var(--line);
+            position: relative;
+        }
+
+        /* Left: Sticky Navigation */
+        .ed-sticky {
+            width: 35%;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 4rem;
+            border-right: var(--line);
+            background: var(--bg);
+            z-index: 5;
+        }
+
+        .cat-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .cat-link {
+            font-family: var(--serif);
+            font-size: 3rem;
+            color: #444;
+            transition: 0.3s;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .cat-link:hover,
+        .cat-link.active {
+            color: #fff;
+            font-style: italic;
+            transform: translateX(20px);
+        }
+
+        .cat-link span {
+            font-size: 1rem;
+            color: var(--gold);
+            vertical-align: super;
+            margin-left: 5px;
+            font-family: var(--mono);
+        }
+
+        /* Right: Scrolling Images */
+        .ed-scroll {
+            width: 65%;
+        }
+
+        .ed-img-item {
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+            border-bottom: var(--line);
+        }
+
+        .ed-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.6) grayscale(30%);
+            transition: 0.7s;
+        }
+
+        .ed-img-item:hover .ed-img {
+            filter: brightness(0.9) grayscale(0%);
+            transform: scale(1.03);
+        }
+
+        .ed-overlay {
+            position: absolute;
+            bottom: 3rem;
+            left: 3rem;
+            z-index: 2;
+        }
+
+        .ed-btn {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid var(--gold);
+            padding-bottom: 5px;
+        }
+
+        /* --- 6. PRODUCT GRID (The Shop) --- */
+        .shop-section {
+            padding: 6rem 3rem;
+            background: var(--bg);
+        }
+
+        .shop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 4rem;
+            padding-bottom: 1rem;
+            border-bottom: var(--line);
+        }
+
+        .section-title {
+            font-size: 3rem;
+            font-weight: 300;
+        }
+
+        .view-all {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            background: #222;
+            border: 1px solid #222;
+        }
+
+        .card {
+            background: var(--bg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.3s;
+            position: relative;
+        }
+
+        .card:hover {
+            background: #0a0a0a;
+        }
+
+        .card-img-wrap {
+            width: 100%;
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s;
+            filter: brightness(0.85);
+        }
+
+        .card:hover .card-img {
+            transform: scale(1.05);
+            filter: brightness(1);
+        }
+
+        .card-info {
+            text-align: center;
+        }
+
+        .card-cat {
+            font-family: var(--mono);
+            font-size: 9px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            color: #ddd;
+            margin-bottom: 5px;
+            font-weight: 400;
+        }
+
+        .card-price {
+            font-family: var(--mono);
+            font-size: 0.9rem;
+            color: var(--gold);
+        }
+
+        /* Liquid Button */
+        .btn-add {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px 0;
+            border: 1px solid #333;
+            background: transparent;
+            color: #fff;
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .card:hover .btn-add {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: 0.1s;
+        }
+
+        /* The Burgundy Fill */
+        .btn-add::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--burgundy);
+            transform: translateX(-101%);
+            transition: transform 0.4s var(--ease);
+            z-index: -1;
+        }
+
+        .btn-add:hover {
+            border-color: var(--burgundy);
+        }
+
+        .btn-add:hover::before {
+            transform: translateX(0);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            padding: 5rem 3rem;
+            border-top: var(--line);
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 3rem;
+        }
+
+        .f-col {
+            min-width: 200px;
+        }
+
+        .f-title {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--gold);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .f-link {
+            display: block;
+            color: #888;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+
+        .f-link:hover {
+            color: #fff;
+        }
+
+        .brand-sig {
+            font-family: var(--script);
+            font-size: 3rem;
+            color: #333;
+            margin-top: 1rem;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media(max-width: 1024px) {
+            .editorial-layout {
+                flex-direction: column;
+            }
+
+            .ed-sticky {
+                width: 100%;
+                height: auto;
+                padding: 3rem 2rem;
+                position: relative;
+            }
+
+            .ed-scroll {
+                width: 100%;
+            }
+
+            .ed-img-item {
+                height: 60vh;
+            }
+
+            .grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .nav-menu {
+                display: none;
+            }
+
+            .hero-title {
+                font-size: 15vw;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="grain"></div>
+    <div class="cursor-dot"></div>
+
+    <nav>
+        <div class="logo">APHÈ</div>
+        <ul class="nav-menu">
+            <li><a href="#" class="nav-link">New Arrivals</a></li>
+            <li><a href="#" class="nav-link">Bras</a></li>
+            <li><a href="#" class="nav-link">Panties</a></li>
+            <li><a href="#" class="nav-link" style="color:var(--gold)">Sets</a></li>
+            <li><a href="#" class="nav-link">Nightwear</a></li>
+        </ul>
+        <div class="nav-menu">
+            <a href="#" class="nav-link">Search</a>
+            <a href="#" class="nav-link">Bag (0)</a>
+        </div>
+    </nav>
+
+    <!-- Hero with Spotlight -->
+    <header class="hero" id="hero">
+        <video class="hero-video" autoplay loop muted playsinline>
+            <source src="https://videos.pexels.com/video-files/6914530/6914530-uhd_2560_1440_25fps.mp4"
+                type="video/mp4">
+        </video>
+        <div class="spotlight-layer"></div>
+
+        <div class="hero-content">
+            <span class="hero-pre">COLLECTION NOIR 2025</span>
+            <h1 class="hero-title">Intimacy<br>is a Ritual</h1>
+        </div>
+    </header>
+
+    <!-- Brand Story -->
+    <section class="story">
+        <span class="story-sig">Αφή</span>
+        <p class="story-text">
+            "Aphè" means <span>Touch</span>. <br>
+            Born from the shadows and gilded in gold, our collections are designed not just to be worn, but to be felt.
+            Confidence begins from within—from what touches your skin.
+        </p>
+    </section>
+
+    <!-- Sticky Lookbook (Categories) -->
+    <section class="editorial-layout">
+        <div class="ed-sticky">
+            <div class="cat-list">
+                <div class="cat-link hover-trigger active">Bodysuits <span>01</span></div>
+                <div class="cat-link hover-trigger">Lingerie Sets <span>02</span></div>
+                <div class="cat-link hover-trigger">Silk Robes <span>03</span></div>
+                <div class="cat-link hover-trigger">Accessories <span>04</span></div>
+            </div>
+        </div>
+
+        <div class="ed-scroll">
+            <!-- Image 01 -->
+            <div class="ed-img-item hover-trigger">
+                <img src="https://images.unsplash.com/photo-1620799140408-ed5341cd2431?q=80&w=1200&auto=format&fit=crop"
+                    class="ed-img" alt="Bodysuit">
+                <div class="ed-overlay">
+                    <a href="#" class="ed-btn">Shop Bodysuits</a>
+                </div>
+            </div>
+            <!-- Image 02 -->
+            <div class="ed-img-item hover-trigger">
+                <img src="https://images.unsplash.com/photo-1576183910317-b25921f7cf55?q=80&w=1200&auto=format&fit=crop"
+                    class="ed-img" alt="Sets">
+                <div class="ed-overlay">
+                    <a href="#" class="ed-btn">Shop Sets</a>
+                </div>
+            </div>
+            <!-- Image 03 -->
+            <div class="ed-img-item hover-trigger">
+                <img src="https://images.unsplash.com/photo-1596120449174-0e10d3d5508e?q=80&w=1200&auto=format&fit=crop"
+                    class="ed-img" alt="Silk">
+                <div class="ed-overlay">
+                    <a href="#" class="ed-btn">Shop Silk</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section class="shop-section">
+        <div class="shop-header">
+            <h3 class="section-title">New Arrivals</h3>
+            <a href="#" class="view-all">View All Products</a>
+        </div>
+
+        <div class="grid">
+            <!-- Product 1 -->
+            <div class="card hover-trigger">
+                <div class="card-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1582746428495-513171831993?q=80&w=800&auto=format&fit=crop"
+                        class="card-img" alt="Product">
+                </div>
+                <div class="card-info">
+                    <span class="card-cat">Bodysuits</span>
+                    <h4 class="card-title">Midnight Lace</h4>
+                    <span class="card-price">€240</span>
+                    <button class="btn-add">Add to Bag</button>
+                </div>
+            </div>
+
+            <!-- Product 2 -->
+            <div class="card hover-trigger">
+                <div class="card-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1546455540-22459e15a24c?q=80&w=800&auto=format&fit=crop"
+                        class="card-img" alt="Product">
+                </div>
+                <div class="card-info">
+                    <span class="card-cat">Corsetry</span>
+                    <h4 class="card-title">Velvet Sculpt</h4>
+                    <span class="card-price">€320</span>
+                    <button class="btn-add">Add to Bag</button>
+                </div>
+            </div>
+
+            <!-- Product 3 -->
+            <div class="card hover-trigger">
+                <div class="card-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1616847220420-2e688be82369?q=80&w=800&auto=format&fit=crop"
+                        class="card-img" alt="Product">
+                </div>
+                <div class="card-info">
+                    <span class="card-cat">Sets</span>
+                    <h4 class="card-title">Gold Embroidery</h4>
+                    <span class="card-price">€180</span>
+                    <button class="btn-add">Add to Bag</button>
+                </div>
+            </div>
+
+            <!-- Product 4 -->
+            <div class="card hover-trigger">
+                <div class="card-img-wrap">
+                    <img src="https://images.unsplash.com/photo-1596120449174-0e10d3d5508e?q=80&w=800&auto=format&fit=crop"
+                        class="card-img" alt="Product">
+                </div>
+                <div class="card-info">
+                    <span class="card-cat">Nightwear</span>
+                    <h4 class="card-title">Onyx Silk Robe</h4>
+                    <span class="card-price">€450</span>
+                    <button class="btn-add">Add to Bag</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="f-col">
+            <div class="logo" style="font-size: 1.5rem;">APHÈ</div>
+            <div class="brand-sig">Aphè</div>
+        </div>
+        <div class="f-col">
+            <h4 class="f-title">Shop</h4>
+            <a href="#" class="f-link">New Arrivals</a>
+            <a href="#" class="f-link">Bestsellers</a>
+            <a href="#" class="f-link">Sale</a>
+        </div>
+        <div class="f-col">
+            <h4 class="f-title">Care</h4>
+            <a href="#" class="f-link">Contact</a>
+            <a href="#" class="f-link">Shipping</a>
+            <a href="#" class="f-link">Size Guide</a>
+        </div>
+        <div class="f-col">
+            <h4 class="f-title">Follow</h4>
+            <a href="#" class="f-link">Instagram</a>
+            <a href="#" class="f-link">TikTok</a>
+        </div>
+    </footer>
+
+    <script>
+        // --- PHYSICS ENGINE ---
+        const dot = document.querySelector('.cursor-dot');
+        const spotlight = document.querySelector('.spotlight-layer');
+        const triggers = document.querySelectorAll('.hover-trigger');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        let mouse = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+        let dotPos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+        document.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+
+            // Update Spotlight Instantly (Lighting feels fast)
+            if (spotlight) {
+                spotlight.style.setProperty('--x', mouse.x + 'px');
+                spotlight.style.setProperty('--y', mouse.y + 'px');
+            }
+        });
+
+        // Laggy Cursor Loop
+        function animate() {
+            dotPos.x += (mouse.x - dotPos.x) * 0.2;
+            dotPos.y += (mouse.y - dotPos.y) * 0.2;
+
+            dot.style.left = dotPos.x + 'px';
+            dot.style.top = dotPos.y + 'px';
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Hover States
+        const allTriggers = [...triggers, ...navLinks];
+        allTriggers.forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                dot.classList.add('active');
+            });
+            el.addEventListener('mouseleave', () => {
+                dot.classList.remove('active');
+            });
+        });
+
+    </script>
+</body>
+
+</html>

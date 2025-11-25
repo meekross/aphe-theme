@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APHÈ | Minimal Luxury</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- NEW FONTS: 
+         1. Cormorant Garamond: The "Romantic/Greek" Serif. 
+         2. Montserrat: Clean, geometric Sans-serif for UI (Menues, Buttons). 
+    -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Montserrat:wght@200;300;400;500&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* --- 1. THEME CONFIGURATION --- */
+        :root {
+            /* Palette - Darker, Richer */
+            --bg-body: #050505;
+            --bg-charcoal: #0b0b0b;
+
+            /* Accents - More "Champagne", less "Yellow" */
+            --gold-main: #DECBA4;
+            /* Champagne Gold */
+            --gold-bright: #F4E4BC;
+            /* Highlight */
+            --burgundy: #4a0404;
+
+            /* Text */
+            --text-white: #F0F0F0;
+            --text-muted: #999999;
+
+            /* Typography */
+            --font-display: 'Cormorant Garamond', serif;
+            /* ROMANTIC FONT */
+            --font-ui: 'Montserrat', sans-serif;
+            /* CLEAN UI FONT */
+
+            /* Animation */
+            --easing: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-white);
+            font-family: var(--font-ui);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            /* Crucial for crisp text */
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            transition: 0.3s var(--easing);
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        img {
+            display: block;
+        }
+
+        /* UTILS */
+        .grain-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .gold-text {
+            color: var(--gold-main);
+        }
+
+        /* --- BUTTONS --- */
+        .btn {
+            display: inline-block;
+            padding: 15px 40px;
+            border: 1px solid rgba(222, 203, 164, 0.3);
+            background: transparent;
+            font-family: var(--font-ui);
+            text-transform: uppercase;
+            color: var(--gold-main);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            font-weight: 400;
+            cursor: pointer;
+            transition: all 0.4s var(--easing);
+        }
+
+        .btn:hover {
+            background: rgba(222, 203, 164, 0.1);
+            border-color: var(--gold-main);
+            color: #fff;
+        }
+
+        /* FIXING THE STROKE/LINE */
+        .cta-arrow {
+            display: flex;
+            align-items: center;
+            font-family: var(--font-ui);
+            font-weight: 500;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--gold-main);
+            width: 100%;
+            cursor: pointer;
+            margin-top: 30px;
+        }
+
+        .cta-arrow::after {
+            content: '';
+            flex-grow: 1;
+            height: 1px;
+            /* Thinner line */
+            background-color: var(--gold-main);
+            opacity: 0.4;
+            /* Make it subtle */
+            margin-left: 20px;
+            transition: margin-left 0.5s var(--easing), opacity 0.3s;
+        }
+
+        .cta-arrow:hover::after {
+            margin-left: 35px;
+            opacity: 1;
+            background-color: #fff;
+        }
+
+        .cta-arrow:hover {
+            color: #fff;
+        }
+
+        /* --- HEADER --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(5, 5, 5, 0.8), transparent);
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            letter-spacing: 2px;
+            font-weight: 400;
+            color: var(--gold-main);
+        }
+
+        .nav-group {
+            display: flex;
+            gap: 30px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 400;
+        }
+
+        .nav-link {
+            color: #ccc;
+            position: relative;
+            opacity: 0.8;
+        }
+
+        .nav-link:hover {
+            color: var(--gold-main);
+            opacity: 1;
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            position: relative;
+            z-index: 2;
+            background-color: var(--bg-body);
+            margin-bottom: 80vh;
+            box-shadow: 0 50px 50px rgba(0, 0, 0, 0.9);
+        }
+
+        /* --- HERO --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            filter: brightness(35%) contrast(110%);
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 7vw, 7rem);
+            line-height: 1;
+            margin-bottom: 30px;
+            font-weight: 300;
+            /* Lighter weight for luxury */
+        }
+
+        /* --- MARQUEE --- */
+        .marquee-strip {
+            background: transparent;
+            color: var(--gold-main);
+            padding: 15px 0;
+            overflow: hidden;
+            position: relative;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .marquee-content span {
+            font-family: var(--font-display);
+            font-weight: 400;
+            font-style: italic;
+            letter-spacing: 2px;
+            font-size: 1.2rem;
+            padding: 0 30px;
+        }
+
+        /* --- PHILOSOPHY --- */
+        .philosophy {
+            padding: 150px 10vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .phil-heading {
+            font-family: var(--font-display);
+            font-size: clamp(2.5rem, 4vw, 4rem);
+            margin-bottom: 60px;
+            color: var(--text-white);
+            text-align: center;
+            line-height: 1.2;
+            font-weight: 300;
+        }
+
+        .phil-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+            line-height: 1.9;
+            font-weight: 300;
+            color: var(--text-muted);
+            max-width: 1100px;
+        }
+
+        /* --- FEATURE CARDS (THE SECTION YOU CRITIQUED) --- */
+        .feature-section {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 0;
+        }
+
+        .card {
+            background-color: var(--bg-charcoal);
+            /* Ultra subtle border */
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            width: 90vw;
+            min-height: 80vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card.inverted .col-img {
+            order: 2;
+        }
+
+        .card.inverted .col-text {
+            order: 1;
+        }
+
+        .col-img {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .parallax-img {
+            width: 100%;
+            height: 120%;
+            object-fit: cover;
+            position: absolute;
+            top: -10%;
+            opacity: 0.8;
+            transition: transform 0.1s linear;
+        }
+
+        .badge-logo {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--gold-main);
+            font-family: var(--font-display);
+            font-style: italic;
+            font-size: 2rem;
+            z-index: 2;
+        }
+
+        .col-text {
+            padding: 0 8vw;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* FIXING META LABEL SIZE */
+        .meta-label {
+            font-family: var(--font-ui);
+            font-size: 12px;
+            /* Increased from 10px */
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--gold-main);
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        /* FIXING THE MAIN HEADER LOOK */
+        .h-feature {
+            font-family: var(--font-display);
+            font-size: clamp(3.5rem, 5vw, 5rem);
+            font-style: italic;
+            font-weight: 300;
+            /* Light weight = Luxury */
+            margin-bottom: 30px;
+            color: var(--text-white);
+            line-height: 1.1;
+        }
+
+        .body-copy {
+            font-family: var(--font-display);
+            /* Using Serif for body can look very elegant */
+            font-size: 1.2rem;
+            color: #888;
+            line-height: 1.6;
+            max-width: 420px;
+            font-weight: 300;
+        }
+
+        /* --- BESTSELLERS --- */
+        .best-sellers {
+            background-color: var(--bg-charcoal);
+            padding: 150px 5vw;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .bs-header {
+            text-align: center;
+            margin-bottom: 100px;
+        }
+
+        .bs-main {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 4vw, 5rem);
+            font-weight: 300;
+            font-style: italic;
+            color: var(--gold-bright);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .prod-card {
+            cursor: pointer;
+        }
+
+        .prod-image-wrap {
+            width: 100%;
+            aspect-ratio: 3/4;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #000;
+        }
+
+        .prod-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+            filter: brightness(85%) contrast(110%);
+        }
+
+        .prod-card:hover .prod-img {
+            transform: scale(1.03);
+            filter: brightness(100%);
+        }
+
+        .prod-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 5px;
+        }
+
+        .prod-name {
+            font-family: var(--font-ui);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #bbb;
+        }
+
+        .prod-price {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            color: var(--gold-main);
+            font-style: italic;
+        }
+
+        /* --- ATTITUDE BANNER --- */
+        .attitude-section {
+            padding: 80px 0;
+            display: flex;
+            justify-content: center;
+        }
+
+        .attitude-card {
+            width: 94vw;
+            height: 90vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .attitude-title {
+            position: relative;
+            z-index: 2;
+            font-family: var(--font-display);
+            font-size: clamp(4rem, 7vw, 8rem);
+            font-style: italic;
+            font-weight: 300;
+            color: var(--gold-bright);
+            text-align: center;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .attitude-footer {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 40px 5vw;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            font-family: var(--font-ui);
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- NEWSLETTER --- */
+        .newsletter-section {
+            background-color: var(--bg-charcoal);
+            padding: 120px 5vw;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nl-visual {
+            height: 600px;
+            overflow: hidden;
+        }
+
+        .nl-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%);
+        }
+
+        .nl-headline {
+            font-family: var(--font-display);
+            font-size: clamp(3rem, 5vw, 5rem);
+            font-weight: 300;
+            line-height: 1;
+            margin-bottom: 40px;
+        }
+
+        .nl-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid #333;
+            padding: 15px 0;
+            color: white;
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .nl-input:focus {
+            outline: none;
+            border-color: var(--gold-main);
+        }
+
+        .nl-submit {
+            background: transparent;
+            border: none;
+            color: var(--gold-main);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.7rem;
+            cursor: pointer;
+            font-family: var(--font-ui);
+        }
+
+        /* --- FOOTER --- */
+        .site-footer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80vh;
+            background-color: #080808;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 80px 5vw 30px 5vw;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr 1fr 1fr;
+            gap: 40px;
+        }
+
+        .footer-brand h2 {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            color: var(--gold-main);
+            margin-bottom: 20px;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .footer-desc {
+            font-family: var(--font-ui);
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.8;
+            max-width: 300px;
+            margin-bottom: 40px;
+        }
+
+        .social-links a {
+            margin-right: 20px;
+            font-family: var(--font-ui);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #888;
+            letter-spacing: 1px;
+        }
+
+        .footer-col h4 {
+            font-family: var(--font-ui);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 30px;
+            letter-spacing: 2px;
+        }
+
+        .footer-menu li {
+            margin-bottom: 15px;
+        }
+
+        .footer-menu a {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            color: #555;
+            transition: 0.3s;
+            font-style: italic;
+        }
+
+        .footer-menu a:hover {
+            color: var(--gold-main);
+            margin-left: 10px;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #222;
+            padding-top: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #444;
+            font-family: var(--font-ui);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- ANIMATIONS --- */
+        .reveal-container {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1.2s var(--easing);
+        }
+
+        .reveal-container.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Mobile */
+        @media (max-width: 768px) {
+            .card {
+                grid-template-columns: 1fr;
+                min-height: auto;
+                width: 94vw;
+                margin-bottom: 40px;
+            }
+
+            .col-img {
+                height: 50vh;
+                order: 1 !important;
+            }
+
+            .col-text {
+                padding: 60px 25px;
+                order: 2 !important;
+            }
+
+            .nav-group {
+                display: none;
+            }
+
+            header {
+                justify-content: center;
+            }
+
+            .main-content {
+                margin-bottom: 0;
+                box-shadow: none;
+            }
+
+            .site-footer {
+                position: relative;
+                height: auto;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 40px;
+            }
+
+            .product-grid {
+                display: flex;
+                overflow-x: auto;
+                gap: 15px;
+                padding-bottom: 20px;
+            }
+
+            .prod-card {
+                min-width: 260px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="grain-overlay"></div>
+
+    <header>
+        <nav class="nav-group">
+            <a href="#" class="nav-link">New Arrivals</a>
+            <a href="#" class="nav-link">Bestsellers</a>
+        </nav>
+        <div class="logo">APHÈ</div>
+        <nav class="nav-group">
+            <a href="#" class="nav-link">Nightwear</a>
+            <a href="#" class="nav-link">Cart (0)</a>
+        </nav>
+    </header>
+
+    <div class="main-content">
+
+        <!-- HERO -->
+        <section class="hero reveal-container">
+            <img src="https://placehold.co/1920x1080/1a0505/DECBA4?text=Dark+Luxe+Model" alt="Hero"
+                class="hero-bg parallax-img">
+            <div style="z-index: 2;">
+                <h1>Goddess <span style="font-style:italic; color:var(--gold-main);">Energy</span></h1>
+                <a href="#" class="btn">Explore Collection</a>
+            </div>
+        </section>
+
+        <!-- MARQUEE -->
+        <div class="marquee-strip">
+            <div class="marquee-content">
+                <span>Goddess Energy &mdash; Every Day</span>
+                <span>Confidence Begins Within</span>
+                <span>Exclusively Curated</span>
+                <span>Dark Luxe Aesthetic</span>
+                <span>Goddess Energy &mdash; Every Day</span>
+                <span>Confidence Begins Within</span>
+            </div>
+        </div>
+
+        <!-- PHILOSOPHY -->
+        <section class="philosophy reveal-container">
+            <h2 class="phil-heading">Confidence begins from within.<br>Starting with what <span
+                    style="font-style:italic; color:var(--gold-main);">touches your skin.</span></h2>
+            <div class="phil-grid">
+                <p><strong>APHÈ</strong> was born from a simple yet profound idea. The name derives from the Greek word
+                    "Afi" (Touch), yet it also serves as a diminutive of <strong>Aphrodite</strong>. A name that
+                    embodies the magic, the sweetness, and the aura of the modern woman.</p>
+                <p>We curate each piece not simply to be worn, but to make every woman feel like a goddess in her
+                    everyday life. Lingerie that embraces the body with lace details, satin textures, embroidery, and
+                    silhouettes that accentuate femininity without excess.</p>
+            </div>
+        </section>
+
+        <!-- CARD 1: NEW ARRIVALS -->
+        <section class="feature-section reveal-container">
+            <div class="card">
+                <div class="col-img">
+                    <img src="https://placehold.co/1200x1500/000000/222?text=Lace+Detail" alt="Sets"
+                        class="parallax-img">
+                    <div class="badge-logo">APHÈ</div>
+                </div>
+                <div class="col-text">
+                    <!-- Meta label size increased -->
+                    <span class="meta-label">New Arrivals</span>
+
+                    <!-- Romantic Font, No text shadow -->
+                    <h3 class="h-feature">Mystery &<br>Elegance</h3>
+
+                    <p class="body-copy">Our aesthetic is grounded in dark luxe tones—black, gold, deep burgundy—and
+                        sophisticated cuts that exude mystery.</p>
+
+                    <!-- Thin, subtle line -->
+                    <div class="cta-arrow">Shop Sets</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CARD 2: SEASONAL -->
+        <section class="feature-section reveal-container">
+            <div class="card inverted">
+                <div class="col-img">
+                    <img src="https://placehold.co/1200x1500/330000/DECBA4?text=Burgundy+Silk" alt="Nightwear"
+                        class="parallax-img">
+                </div>
+                <div class="col-text">
+                    <span class="meta-label">Holiday / Seasonal</span>
+                    <h3 class="h-feature" style="font-style:normal;">The Royal<br>Touch</h3>
+                    <p class="body-copy">Exclusively curated collections—handpicked piece by piece—combining quality,
+                        comfort, and accessible luxury.</p>
+                    <div class="cta-arrow">Shop Nightwear</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BESTSELLERS -->
+        <section class="best-sellers reveal-container">
+            <div class="bs-header">
+                <span class="meta-label">Curated For You</span>
+                <h2 class="bs-main">Bestsellers</h2>
+            </div>
+            <div class="product-grid">
+                <div class="prod-card">
+                    <div class="prod-image-wrap"><img src="https://placehold.co/600x800/111/333?text=Athena+Lace"
+                            alt="P1" class="prod-img"></div>
+                    <div class="prod-info"><span class="prod-name">Athena Black Lace</span><span
+                            class="prod-price">$85</span></div>
+                </div>
+                <div class="prod-card">
+                    <div class="prod-image-wrap"><img src="https://placehold.co/600x800/4a0404/DECBA4?text=Hera+Body"
+                            alt="P2" class="prod-img"></div>
+                    <div class="prod-info"><span class="prod-name">Hera Burgundy Bodysuit</span><span
+                            class="prod-price">$120</span></div>
+                </div>
+                <div class="prod-card">
+                    <div class="prod-image-wrap"><img src="https://placehold.co/600x800/111/DECBA4?text=Gold+Trim"
+                            alt="P3" class="prod-img"></div>
+                    <div class="prod-info"><span class="prod-name">Aphrodite Gold Trim</span><span
+                            class="prod-price">$95</span></div>
+                </div>
+                <div class="prod-card">
+                    <div class="prod-image-wrap"><img src="https://placehold.co/600x800/000/555?text=Silk+Robe" alt="P4"
+                            class="prod-img"></div>
+                    <div class="prod-info"><span class="prod-name">Midnight Silk Robe</span><span
+                            class="prod-price">$150</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ATTITUDE -->
+        <section class="attitude-section reveal-container">
+            <div class="attitude-card">
+                <img src="https://placehold.co/1920x1200/222/444?text=Sanctuary" alt="Sanctuary" class="parallax-img">
+                <div style="position:absolute; width:100%; height:100%; background:rgba(0,0,0,0.6);"></div>
+                <div class="attitude-title">
+                    <span>A personal</span>
+                    <span>sanctuary</span>
+                </div>
+                <div class="attitude-footer">
+                    <div>Aphè is an experience.</div>
+                    <div style="font-size:1.5rem; color:var(--gold-main); font-family:var(--font-display);">APHÈ</div>
+                    <div>Fall in love with your body.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- NEWSLETTER -->
+        <section class="newsletter-section reveal-container">
+            <div class="nl-visual">
+                <img src="https://placehold.co/800x1000/1a1a1a/333?text=Back+Silhouette" alt="Muse" class="nl-img">
+            </div>
+            <div class="nl-content">
+                <span class="meta-label">The Sanctuary</span>
+                <h2 class="nl-headline">Become a <span class="gold-text" style="font-style:italic;">Muse</span></h2>
+                <p
+                    style="margin-bottom:30px; color:#777; font-family:var(--font-ui); font-size:0.9rem; line-height:1.7; max-width: 400px;">
+                    Unlock early access to seasonal drops, private sales, and Goddess Energy.
+                </p>
+                <div style="max-width: 400px;">
+                    <input type="email" class="nl-input" placeholder="Your email address">
+                    <button class="nl-submit">Join The Circle &#10230;</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h2>APHÈ</h2>
+                <p class="footer-desc">
+                    A personal sanctuary where every woman can let go, explore, feel beautiful, and fall in love with
+                    her body all over again.
+                </p>
+                <div class="social-links">
+                    <a href="#">Instagram</a> <a href="#">Pinterest</a> <a href="#">TikTok</a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h4>Shop</h4>
+                <ul class="footer-menu">
+                    <li><a href="#">New Arrivals</a></li>
+                    <li><a href="#">Bestsellers</a></li>
+                    <li><a href="#">Sets</a></li>
+                    <li><a href="#">Bras</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Collections</h4>
+                <ul class="footer-menu">
+                    <li><a href="#">Nightwear</a></li>
+                    <li><a href="#">Accessories</a></li>
+                    <li><a href="#">Sale</a></li>
+                    <li><a href="#">Holiday</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Care</h4>
+                <ul class="footer-menu">
+                    <li><a href="#">Shipping</a></li>
+                    <li><a href="#">Returns</a></li>
+                    <li><a href="#">Size Guide</a></li>
+                    <li><a href="#">Contact Us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2025 Aphè. Minimal Luxury.</span>
+            <span>Goddess Energy.</span>
+        </div>
+    </footer>
+
+    <script>
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal-container').forEach(el => observer.observe(el));
+
+        const parallaxImages = document.querySelectorAll('.parallax-img');
+        window.addEventListener('scroll', () => {
+            const windowHeight = window.innerHeight;
+            parallaxImages.forEach(img => {
+                const container = img.closest('section') || img.parentElement;
+                if (container) {
+                    const rect = container.getBoundingClientRect();
+                    if (rect.top < windowHeight && rect.bottom > 0) {
+                        const speed = 0.08;
+                        const offset = (rect.top - (windowHeight / 2)) * speed;
+                        img.style.transform = `translateY(${offset}px)`;
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
